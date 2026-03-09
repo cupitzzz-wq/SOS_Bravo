@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web SOS to WhatsApp</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background-color: #f0f2f5; }
+        #sosBtn { 
+            background: #ff4b2b; color: white; padding: 60px; border-radius: 50%; 
+            font-size: 24px; font-weight: bold; border: 8px solid #fff; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2); cursor: pointer; transition: 0.3s;
+        }
+        #sosBtn:active { transform: scale(0.9); box-shadow: 0 5px 10px rgba(0,0,0,0.2); }
+        #status { margin-top: 20px; color: #555; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <button id="sosBtn" onclick="mulaiSOS()">SOS</button>
+    <div id="status">Tekan tombol dalam keadaan darurat</div>
+
+    <script>
+        function mulaiSOS() {
+            const noHP = "6285810280511"; // GANTI DENGAN NOMOR KONTAK DARURAT (Gunakan format 62)
+            const status = document.getElementById('status');
+
+            if (!navigator.geolocation) {
+                alert("GPS tidak didukung di browser ini.");
+                return;
+            }
+
+            status.innerHTML = "Sedang mengunci lokasi...";
+
+            navigator.geolocation.getCurrentPosition((position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                const mapsLink = `https://www.google.com/maps?q=${lat},${lon}`;
+                
+                const pesan = `⚠️ *DARURAT! SAYA BUTUH BANTUAN!* ⚠️%0A%0ALokasi saya saat ini:%0A${mapsLink}`;
+                
+                // Trigger ke WhatsApp
+                const waUrl = `https://wa.me/${noHP}?text=${pesan}`;
+                
+                status.innerHTML = "Membuka WhatsApp...";
+                window.location.href = waUrl;
+
+            }, (error) => {
+                alert("Gagal mendapatkan lokasi. Pastikan izin GPS aktif.");
+                status.innerHTML = "Izin lokasi ditolak.";
+            }, {
+                enableHighAccuracy: true // Memaksa GPS mendapatkan akurasi terbaik
+            });
+        }
+    </script>
+</body>
+</html>
